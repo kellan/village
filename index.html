@@ -85,6 +85,14 @@
       font-size: 13px;
     }
     #panel .count { font-size: 12px; color: var(--ink); width: 20px; text-align: right; }
+    /* Compact panel on phones so the diorama stays visible */
+    @media (max-width: 640px) {
+      #panel { top: 10px; left: 10px; min-width: 172px; padding: 10px 12px; }
+      #panel .title { font-size: 15px; }
+      #panel .subtitle { font-size: 10px; }
+      #sketch-overlay { width: min(240px, 60vw); }
+    }
+    #canvas-mount canvas { touch-action: none; }
     #icon-picker {
       position: absolute;
       display: none;

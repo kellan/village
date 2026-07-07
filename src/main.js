@@ -15,7 +15,9 @@ scene.background = new THREE.Color(PALETTE.sky);
 scene.fog = new THREE.Fog(PALETTE.sky, 18, 40);
 
 const camera = new THREE.PerspectiveCamera(36, mount.clientWidth / mount.clientHeight, 0.1, 100);
-camera.position.set(8.2, 7.2, 10.2);
+// Pull back on narrow (portrait/phone) screens so the island fits the frame.
+const fit = Math.pow(Math.max(1, 1.2 / camera.aspect), 0.75);
+camera.position.set(8.2 * fit, 7.2 * fit, 10.2 * fit);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -276,7 +278,7 @@ labelsToggle.addEventListener("click", () => {
   labelsToggle.textContent = state.showLabels ? "hide" : "show";
 });
 sketchToggle.addEventListener("click", () => {
-  const showing = sketchOverlay.style.display !== "none";
+  const showing = getComputedStyle(sketchOverlay).display !== "none";
   sketchOverlay.style.display = showing ? "none" : "block";
   sketchToggle.textContent = showing ? "show" : "hide";
 });
