@@ -190,45 +190,6 @@ export class Village {
     this.group.add(buildBridge(chosen.p, chosen.across, span, endHeight));
   }
 
-  // --- Drag support ---
-
-  // Keep dragged buildings on the island and out of the river.
-  constrain(x, z) {
-    const r = Math.hypot(x, z);
-    if (r > BUILD_RADIUS) {
-      x = (x / r) * BUILD_RADIUS;
-      z = (z / r) * BUILD_RADIUS;
-    }
-    const d = this.world.distToRiver(x, z);
-    if (d < RIVER_MARGIN) {
-      // Push away from the nearest river point.
-      let nearest = null;
-      let nd = Infinity;
-      for (const line of [this.world.riverMain, this.world.riverFork]) {
-        for (const p of line) {
-          const dd = Math.hypot(p.x - x, p.z - z);
-          if (dd < nd) {
-            nd = dd;
-            nearest = p;
-          }
-        }
-      }
-      if (nearest && nd > 1e-4) {
-        const push = (RIVER_MARGIN - d) / nd + 1e-3;
-        x += (x - nearest.x) * push;
-        z += (z - nearest.z) * push;
-      }
-    }
-    return { x, z };
-  }
-
-  // Called while a building is dragged: terrain bulges follow, every
-  // building re-settles onto the reshaped ground.
-  retether() {
-    this.world.updateBulges();
-    this._settleBuildings();
-  }
-
   dispose() {
     this.world.dispose(this.scene);
     this.scene.remove(this.group);

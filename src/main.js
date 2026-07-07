@@ -60,6 +60,7 @@ function regenerate() {
   state.village = new Village(scene, state.seed, state.count);
   syncLabelCount(0); // force label rebuild for new building set
   hidePicker();
+  deselectBuilding();
 }
 
 // --- Chimney smoke: a small pool of puffs looping upward ---
@@ -102,12 +103,23 @@ function updateSmoke(t) {
   for (; puffIdx < smokePool.length; puffIdx++) smokePool[puffIdx].visible = false;
 }
 
-// --- Drag-to-retether ---
+// --- Buildings as tap targets ---
+// Tapping a building selects it and opens its card — the stub the game UI
+// will grow into. A pointer that travels far is camera orbit, not a tap.
+const KIND_NAMES = {
+  mushroom: "Noodle House",
+  cottage: "Workshop",
+  hut: "The Inn",
+  strawberryHouse: "Strawberry Cottage",
+  tent: "Vineyard Tent",
+};
+
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const dragPoint = new THREE.Vector3();
-let dragging = null;
+const card = document.getElementById("building-card");
+const cardIcon = document.getElementById("card-icon");
+const cardName = document.getElementById("card-name");
+let selected = null;
 
 function setPointer(e) {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -125,36 +137,42 @@ function pickBuilding() {
   return obj.userData.isBuilding ? obj : null;
 }
 
+function selectBuilding(building, clientX, clientY) {
+  deselectBuilding();
+  selected = building;
+  building.scale.setScalar(1.07);
+  cardIcon.textContent = building.userData.icon;
+  cardName.textContent = KIND_NAMES[building.userData.kind] || building.userData.kind;
+  card.style.display = "block";
+  const rect = card.getBoundingClientRect();
+  card.style.left = `${Math.min(Math.max(8, clientX - rect.width / 2), window.innerWidth - rect.width - 8)}px`;
+  card.style.top = `${Math.max(8, clientY - rect.height - 18)}px`;
+}
+
+function deselectBuilding() {
+  if (selected) selected.scale.setScalar(1);
+  selected = null;
+  card.style.display = "none";
+}
+
+const tapStart = { x: 0, y: 0 };
 renderer.domElement.addEventListener("pointerdown", (e) => {
+  tapStart.x = e.clientX;
+  tapStart.y = e.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 8) return; // orbit, not a tap
   setPointer(e);
   const hit = pickBuilding();
-  if (hit) {
-    dragging = hit;
-    controls.enabled = false;
-    renderer.domElement.style.cursor = "grabbing";
-    // Drag on the horizontal plane at the building's current height.
-    groundPlane.constant = -hit.position.y;
-  }
+  if (hit) selectBuilding(hit, e.clientX, e.clientY);
+  else deselectBuilding();
 });
 
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (e.buttons) return;
   setPointer(e);
-  if (dragging) {
-    if (raycaster.ray.intersectPlane(groundPlane, dragPoint)) {
-      const { x, z } = state.village.constrain(dragPoint.x, dragPoint.z);
-      dragging.userData.coord.x = x;
-      dragging.userData.coord.z = z;
-      state.village.retether();
-    }
-  } else {
-    renderer.domElement.style.cursor = pickBuilding() ? "grab" : "default";
-  }
-});
-
-window.addEventListener("pointerup", () => {
-  dragging = null;
-  controls.enabled = true;
-  renderer.domElement.style.cursor = "default";
+  renderer.domElement.style.cursor = pickBuilding() ? "pointer" : "default";
 });
 
 // --- Speech-bubble labels (matching the sketch's floating icons) ---

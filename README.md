@@ -21,11 +21,11 @@ Three.js is vendored in `vendor/`, so it works offline.
 
 ## Try this first
 
-**Drag a building.** Click and hold any building and pull it across the
-island: the terrain mound follows underneath it, its garden comes along,
-every other building re-settles onto the reshaped ground, and it refuses
-to be dropped in the river. That's the "tethered organic" feel — the
-buildings are objects in a soft world, not positions on a lattice.
+**Tap a building.** Each building is a tap target: selecting one
+highlights it and opens its card — the stub where the game's building
+UI will live. Tap empty ground to dismiss. **Tap an icon bubble** to
+reassign that building's role icon from a picker (fishmonger, alchemist,
+bakery…), for sketching game concepts.
 
 Other controls:
 
@@ -48,9 +48,9 @@ Other controls:
 - **Five hand-modeled buildings** from the sketch, each with a door,
   windows, and its own "settled-in" decoration: mini mushrooms, a log
   pile, a glowing lantern, strawberry bushes, rows of grape vines
-- **Live re-tethering** — terrain bulges and building heights update
-  in place while dragging (cached static heights + per-building
-  gaussian bulges), no geometry reallocation
+- **Tethered placement** — the terrain bulges up under each building
+  (cached static heights + per-building gaussian bulges), so the land
+  holds the settlement instead of buildings sitting on a flat plane
 - **Ambient life** — chimney smoke, bobbing icon bubbles, trees, rocks,
   meadow tufts, flowers
 
@@ -70,10 +70,10 @@ vendor/               three.js r160 + OrbitControls (vendored)
 ```
 
 The load-bearing idea (kept from the first prototype, see `NOTES.md`):
-everything except the buildings is *derived from building positions* and
-re-derives cheaply when they move. `world.heightAt(x, z)` is the single
-source of truth — terrain vertices, building feet, scenery, and the
-bridge all sample the same function, so nothing floats and nothing sinks.
+everything except the buildings is *derived from building positions*.
+`world.heightAt(x, z)` is the single source of truth — terrain vertices,
+building feet, scenery, and the bridge all sample the same function, so
+nothing floats and nothing sinks.
 
 Paths between buildings were deliberately dropped from this version;
 the river + bridge carry the "connected settlement" reading instead.
