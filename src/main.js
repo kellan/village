@@ -57,6 +57,7 @@ function regenerate() {
   if (state.village) state.village.dispose();
   state.village = new Village(scene, state.seed, state.count);
   syncLabelCount(0); // force label rebuild for new building set
+  hidePicker();
 }
 
 // --- Chimney smoke: a small pool of puffs looping upward ---
@@ -155,6 +156,43 @@ window.addEventListener("pointerup", () => {
 });
 
 // --- Speech-bubble labels (matching the sketch's floating icons) ---
+// Tapping a bubble opens a picker to reassign that building's icon —
+// handy for trying out different shop/role concepts.
+const ICON_CHOICES = [
+  "🍜", "🔨", "💤", "🍓", "🍇", "🐟",
+  "🍞", "🧪", "📚", "⚔️", "🏹", "🎣",
+  "🕯️", "🎵", "💰", "🛡️", "⭐", "🌙",
+];
+const picker = document.getElementById("icon-picker");
+let pickerTarget = null; // building whose icon is being edited
+
+for (const emoji of ICON_CHOICES) {
+  const btn = document.createElement("button");
+  btn.textContent = emoji;
+  btn.addEventListener("click", () => {
+    if (pickerTarget) pickerTarget.userData.icon = emoji;
+    hidePicker();
+  });
+  picker.appendChild(btn);
+}
+
+function hidePicker() {
+  picker.style.display = "none";
+  pickerTarget = null;
+}
+
+function showPicker(building, x, y) {
+  pickerTarget = building;
+  picker.style.display = "grid";
+  const rect = picker.getBoundingClientRect();
+  picker.style.left = `${Math.min(Math.max(8, x - rect.width / 2), window.innerWidth - rect.width - 8)}px`;
+  picker.style.top = `${Math.max(8, y - rect.height - 14)}px`;
+}
+
+window.addEventListener("pointerdown", (e) => {
+  if (picker.style.display !== "none" && !picker.contains(e.target)) hidePicker();
+});
+
 const labelEls = [];
 
 function syncLabelCount(n) {
@@ -167,8 +205,17 @@ function syncLabelCount(n) {
     tail.className = "label-tail";
     el.appendChild(icon);
     el.appendChild(tail);
+    const entry = { el, icon };
+    el.addEventListener("click", (e) => {
+      const i = labelEls.indexOf(entry);
+      const buildings = state.village ? state.village.buildings : [];
+      if (i >= 0 && i < buildings.length) {
+        showPicker(buildings[i], e.clientX, e.clientY);
+        e.stopPropagation();
+      }
+    });
     labelsContainer.appendChild(el);
-    labelEls.push({ el, icon });
+    labelEls.push(entry);
   }
   while (labelEls.length > n) {
     labelsContainer.removeChild(labelEls.pop().el);
