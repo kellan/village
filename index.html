@@ -1,5 +1,5 @@
-<!-- ABOUTME: shell page for the tethered village prototype, loads three.js via importmap -->
-<!-- ABOUTME: open directly in a browser (no build step) or serve with `python3 -m http.server` -->
+<!-- ABOUTME: shell page for the tethered village — serve statically and open -->
+<!-- ABOUTME: e.g. `python3 -m http.server` or `npx serve`, then visit the page -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +8,7 @@
   <title>Tethered Village</title>
   <style>
     :root {
-      --sky: #f4ead5;
+      --sky: #f2e8d3;
       --ink: #3a2a14;
       --ink-soft: #6b5a3a;
       --paper: #fff8e8;
@@ -23,21 +23,9 @@
       font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
       background: var(--sky);
     }
-    #root {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-    }
-    #canvas-mount {
-      position: absolute;
-      inset: 0;
-    }
-    #labels {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
+    #root { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+    #canvas-mount { position: absolute; inset: 0; }
+    #labels { position: absolute; inset: 0; pointer-events: none; }
     .label {
       position: absolute;
       pointer-events: none;
@@ -47,14 +35,13 @@
       padding: 4px 10px;
       font-size: 18px;
       box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.08);
-      transition: transform 0.05s linear;
       left: 0;
       top: 0;
     }
     .label-icon { font-size: 18px; line-height: 1; }
     .label-tail {
       position: absolute;
-      bottom: -8px;
+      bottom: -6px;
       left: 50%;
       transform: translateX(-50%) rotate(45deg);
       width: 10px;
@@ -72,7 +59,7 @@
       border: 1.5px solid var(--ink-soft);
       border-radius: 10px;
       box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.08);
-      min-width: 220px;
+      min-width: 230px;
     }
     #panel .title { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: 0.5px; }
     #panel .subtitle { font-size: 11px; color: var(--ink-soft); margin-bottom: 10px; font-style: italic; }
@@ -97,11 +84,22 @@
       font-size: 13px;
     }
     #panel .count { font-size: 12px; color: var(--ink); width: 20px; text-align: right; }
+    #sketch-overlay {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      width: min(320px, 38vw);
+      border: 2px solid var(--ink-soft);
+      border-radius: 10px;
+      box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.12);
+      transform: rotate(1.5deg);
+      display: none;
+    }
   </style>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://esm.sh/three@0.160.0"
+        "three": "./vendor/three.module.js"
       }
     }
   </script>
@@ -110,9 +108,10 @@
   <div id="root">
     <div id="canvas-mount"></div>
     <div id="labels"></div>
+    <img id="sketch-overlay" src="./sketch.webp" alt="the original hand-drawn sketch" />
     <div id="panel">
       <div class="title">Tethered Village</div>
-      <div class="subtitle">drag a building — paths re-form</div>
+      <div class="subtitle">drag a building — the land re-forms to hold it</div>
       <div class="row">
         <label for="seed-input">seed</label>
         <input id="seed-input" type="number" value="1" />
@@ -120,15 +119,19 @@
       </div>
       <div class="row">
         <label for="count-input">buildings</label>
-        <input id="count-input" type="range" min="3" max="10" value="6" />
+        <input id="count-input" type="range" min="3" max="9" value="6" />
         <span id="count-display" class="count">6</span>
       </div>
       <div class="row">
         <label>icons</label>
-        <button id="labels-toggle">show</button>
+        <button id="labels-toggle">hide</button>
+      </div>
+      <div class="row">
+        <label>sketch</label>
+        <button id="sketch-toggle">show</button>
       </div>
     </div>
   </div>
-  <script type="module" src="./village.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
